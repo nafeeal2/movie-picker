@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Movie Picker</title>
+<meta name="description" content="Pick three random movies or series to draw, act out or watch.">
+<meta name="theme-color" content="#1d2b53">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<style>
+:root {
+  --bg: #1d2b53; --panel: #283a6b; --line: #4a5f99; --text: #fff; --soft: #c3cdea;
+  --accent: #ffc43d; --on-accent: #1d2b53; --card: #fff6e0; --on-card: #1d2b53; --on-card-soft: #5c6480;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--text);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main {
+  max-width: 480px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; gap: 16px;
+  padding: max(16px, env(safe-area-inset-top)) 16px 0;
+}
+h1 { margin: 0; font-size: 1.375rem; }
+#picks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+#picks li {
+  background: var(--card); color: var(--on-card); border-radius: 12px; padding: 14px 16px; min-height: 84px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+#picks b { font-size: 1.375rem; line-height: 1.2; overflow-wrap: anywhere; }
+#picks span { color: var(--on-card-soft); font-size: .9375rem; margin-top: 3px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cats label {
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px;
+  background: var(--panel); border: 2px solid var(--line); border-radius: 12px; cursor: pointer; line-height: 1.2;
+}
+.cats label:has(:checked) { border-color: var(--accent); }
+.cats small { display: block; color: var(--soft); font-size: .8125rem; }
+input[type=checkbox] { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--accent); }
+.years { display: flex; align-items: center; gap: 10px; }
+.years label { flex: 1; display: flex; align-items: center; gap: 10px; color: var(--soft); }
+select {
+  flex: 1; min-width: 0; min-height: 48px; padding: 0 10px; font: inherit; color: var(--text);
+  background: var(--panel); border: 2px solid var(--line); border-radius: 12px;
+}
+#note { margin: 0; color: var(--soft); font-size: .9375rem; min-height: 1.4em; }
+#note.warn { color: var(--accent); font-weight: 600; }
+.bar {
+  position: sticky; bottom: 0; margin-top: auto; background: var(--bg);
+  padding: 10px 0 max(16px, env(safe-area-inset-bottom));
+}
+button {
+  width: 100%; min-height: 58px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent);
+  font: 700 1.1875rem system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; touch-action: manipulation;
+}
+button:active { transform: translateY(1px); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Movie Picker</h1>
+  <ul id="picks" aria-live="polite"></ul>
+  <fieldset>
+    <legend>Pick from</legend>
+    <div class="cats">
+      <label><input type="checkbox" value="en"><span>English<small>Hollywood</small></span></label>
+      <label><input type="checkbox" value="hi"><span>Hindi<small>Bollywood</small></span></label>
+      <label><input type="checkbox" value="bn"><span>Bangla<small>Movies</small></span></label>
+      <label><input type="checkbox" value="tv"><span>English<small>TV series</small></span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Years</legend>
+    <div class="years">
+      <label>From <select id="from"></select></label>
+      <label>to <select id="to"></select></label>
+    </div>
+  </fieldset>
+  <p id="note" role="status"></p>
+  <div class="bar"><button id="go" type="button">Pick 3</button></div>
+</main>
+<!-- TITLES = { category: [[title, year], ...] }, made by tools/build_list.py -->
+<script src="titles.js"></script>
+<script>
+const NAMES = { en: "English movie", hi: "Hindi movie", bn: "Bangla movie", tv: "English TV series" };
+const COUNT = 3, STORE = "movie-picker";
+const $ = id => document.getElementById(id);
+const boxes = [...document.querySelectorAll(".cats input")];
+const all = Object.entries(TITLES).flatMap(([cat, list]) => list.map(([title, year]) => ({ cat, title, year })));
+const years = all.map(t => t.year), first = 2000, last = Math.max(...years);
+const key = t => `${t.cat}|${t.title}|${t.year}`;
+// Already picked, kept between visits, so titles don't repeat until the choices run out.
+let shown = new Set();
+try { shown = new Set(JSON.parse(localStorage.getItem(STORE + "-shown")) || []); } catch {}
+
+for (const s of [$("from"), $("to")])
+  for (let y = first; y <= last; y++) s.add(new Option(y, y));
+
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch {}
+const inRange = y => Number.isInteger(y) && y >= first && y <= last;
+$("from").value = inRange(saved.from) ? saved.from : first;
+$("to").value = inRange(saved.to) ? saved.to : last;   // saved only when it isn't the latest year
+const ticked = Array.isArray(saved.cats) ? saved.cats.filter(c => NAMES[c]) : [];
+boxes.forEach(b => b.checked = ticked.length ? ticked.includes(b.value) : true);
+
+function pool() {
+  const cats = boxes.filter(b => b.checked).map(b => b.value);
+  const from = +$("from").value, to = +$("to").value;
+  return all.filter(t => cats.includes(t.cat) && t.year >= from && t.year <= to);
+}
+
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+// Choose a ticked category first, then a title, so the biggest list doesn't crowd out the others.
+function draw(titles) {
+  const byCat = {};
+  shuffle(titles.slice()).forEach(t => (byCat[t.cat] ||= []).push(t));
+  const picks = [];
+  while (picks.length < COUNT) {
+    const order = shuffle(Object.keys(byCat).filter(c => byCat[c].length));
+    if (!order.length) break;
+    for (const c of order) if (picks.length < COUNT) picks.push(byCat[c].pop());
+  }
+  return shuffle(picks);
+}
+
+function pick() {
+  const titles = pool();
+  let fresh = titles.filter(t => !shown.has(key(t)));
+  if (fresh.length < COUNT) { titles.forEach(t => shown.delete(key(t))); fresh = titles; }
+  const picks = draw(fresh);
+  picks.forEach(t => shown.add(key(t)));
+  try { localStorage.setItem(STORE + "-shown", JSON.stringify([...shown])); } catch {}
+  $("picks").replaceChildren(...picks.map(t => {
+    const li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("span");
+    b.textContent = t.title;
+    s.textContent = `${NAMES[t.cat]}, ${t.year}`;
+    li.append(b, s);
+    return li;
+  }));
+}
+
+function refresh(warning) {
+  const n = pool().length;
+  $("note").textContent = warning || (n ? `${n.toLocaleString("en")} titles to pick from` : "Nothing in these years. Widen the range.");
+  $("note").classList.toggle("warn", !!warning || !n);
+  $("go").disabled = !n;
+  const to = +$("to").value;
+  try {
+    localStorage.setItem(STORE, JSON.stringify({
+      cats: boxes.filter(b => b.checked).map(b => b.value), from: +$("from").value, to: to === last ? null : to
+    }));
+  } catch {}
+}
+
+boxes.forEach(b => b.addEventListener("change", () => {
+  const none = !boxes.some(x => x.checked);
+  if (none) b.checked = true;
+  refresh(none ? "Keep at least one ticked." : "");
+}));
+$("from").addEventListener("change", () => { if (+$("from").value > +$("to").value) $("to").value = $("from").value; refresh(); });
+$("to").addEventListener("change", () => { if (+$("to").value < +$("from").value) $("from").value = $("to").value; refresh(); });
+$("go").addEventListener("click", pick);
+
+refresh();
+if (pool().length) pick();
+</script>
+</body>
+</html>
