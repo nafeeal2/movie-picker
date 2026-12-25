@@ -18,36 +18,36 @@ body {
   font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 main {
-  max-width: 480px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; gap: 16px;
-  padding: max(16px, env(safe-area-inset-top)) 16px 0;
+  max-width: 480px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 14px 0;
 }
-h1 { margin: 0; font-size: 1.375rem; }
-#picks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+h1 { margin: 0; font-size: 1.0625rem; line-height: 1.2; }
+#picks { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
 #picks li {
-  background: var(--card); color: var(--on-card); border-radius: 12px; padding: 14px 16px; min-height: 84px;
+  background: var(--card); color: var(--on-card); border-radius: 10px; padding: 7px 13px; min-height: 60px;
   display: flex; flex-direction: column; justify-content: center;
 }
-#picks b { font-size: 1.375rem; line-height: 1.2; overflow-wrap: anywhere; }
-#picks span { color: var(--on-card-soft); font-size: .9375rem; margin-top: 3px; }
+#picks b { font-size: 1.1875rem; line-height: 1.15; overflow-wrap: anywhere; }
+#picks span { color: var(--on-card-soft); font-size: .8125rem; margin-top: 1px; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
-.cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .cats label {
-  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px;
-  background: var(--panel); border: 2px solid var(--line); border-radius: 12px; cursor: pointer; line-height: 1.2;
+  display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 3px 10px;
+  background: var(--panel); border: 2px solid var(--line); border-radius: 10px; cursor: pointer; line-height: 1.2;
 }
 .cats label:has(:checked) { border-color: var(--accent); }
-.cats small { display: block; color: var(--soft); font-size: .8125rem; }
+.cats small { display: block; color: var(--soft); font-size: .75rem; }
 input[type=checkbox] { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--accent); }
-.years { display: flex; align-items: center; gap: 10px; }
-.years label { flex: 1; display: flex; align-items: center; gap: 10px; color: var(--soft); }
+.filters { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 7px; }
+.filters label { min-width: 0; color: var(--soft); font-size: .8125rem; line-height: 1.3; }
 select {
-  flex: 1; min-width: 0; min-height: 48px; padding: 0 10px; font: inherit; color: var(--text);
-  background: var(--panel); border: 2px solid var(--line); border-radius: 12px;
+  display: block; width: 100%; height: 42px; padding: 0 6px; font-size: 1rem; font-family: inherit; color: var(--text);
+  background: var(--panel); border: 2px solid var(--line); border-radius: 10px;
 }
-.switch { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; line-height: 1.25; }
+.switch { display: flex; align-items: center; gap: 12px; min-height: 38px; cursor: pointer; line-height: 1.25; }
 .switch > span { flex: 1; }
-.switch small { display: block; color: var(--soft); font-size: .8125rem; }
+.switch small { color: var(--soft); font-size: .8125rem; margin-left: 6px; }
 .switch input {
   appearance: none; -webkit-appearance: none; position: relative; width: 52px; height: 30px; margin: 0; flex: none;
   background: var(--panel); border: 2px solid var(--line); border-radius: 15px; cursor: pointer;
@@ -60,14 +60,14 @@ select {
 .switch input:checked::after { background: var(--on-accent); transform: translateX(22px); }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .switch input::after { transition: none; } }
-#note { margin: 0; color: var(--soft); font-size: .9375rem; min-height: 1.4em; }
+#note { margin: 0; color: var(--soft); font-size: .8125rem; min-height: 1.4em; }
 #note.warn { color: var(--accent); font-weight: 600; }
 .bar {
   position: sticky; bottom: 0; margin-top: auto; background: var(--bg);
-  padding: 10px 0 max(16px, env(safe-area-inset-bottom));
+  padding: 2px 0 max(10px, env(safe-area-inset-bottom));
 }
 button {
-  width: 100%; min-height: 58px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent);
+  width: 100%; min-height: 50px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent);
   font: 700 1.1875rem system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; touch-action: manipulation;
 }
 button:active { transform: translateY(1px); }
@@ -80,7 +80,7 @@ button:disabled { opacity: .45; cursor: default; }
   <h1>Movie Picker</h1>
   <ul id="picks" aria-live="polite"></ul>
   <fieldset>
-    <legend>Pick from</legend>
+    <legend class="sr">Pick from</legend>
     <div class="cats">
       <label><input type="checkbox" value="en"><span>English<small>Hollywood</small></span></label>
       <label><input type="checkbox" value="hi"><span>Hindi<small>Bollywood</small></span></label>
@@ -88,29 +88,21 @@ button:disabled { opacity: .45; cursor: default; }
       <label><input type="checkbox" value="tv"><span>English<small>TV series</small></span></label>
     </div>
   </fieldset>
-  <fieldset>
-    <legend>Years</legend>
-    <div class="years">
-      <label>From <select id="from"></select></label>
-      <label>to <select id="to"></select></label>
-    </div>
-  </fieldset>
-  <fieldset>
-    <legend><label for="words">Words in the title</label></legend>
-    <div class="years">
-      <select id="words">
-        <option value="0">Any number</option>
-        <option value="1">1 word</option>
-        <option value="2">2 words</option>
-        <option value="3">3 words</option>
-        <option value="4">4 words</option>
-        <option value="5">5 words</option>
-        <option value="6">6 or more words</option>
-      </select>
-    </div>
-  </fieldset>
+  <div class="filters">
+    <label>From year<select id="from"></select></label>
+    <label>To year<select id="to"></select></label>
+    <label>Words in title<select id="words">
+      <option value="0">Any</option>
+      <option value="1">1 word</option>
+      <option value="2">2 words</option>
+      <option value="3">3 words</option>
+      <option value="4">4 words</option>
+      <option value="5">5 words</option>
+      <option value="6">6 or more</option>
+    </select></label>
+  </div>
   <div>
-    <label class="switch"><span>Lesser-known titles<small>Tougher to guess</small></span><input type="checkbox" role="switch" id="more"></label>
+    <label class="switch"><span>Lesser-known titles<small>tougher</small></span><input type="checkbox" role="switch" id="more"></label>
     <label class="switch" id="more-years-row" hidden><span>Use the year range for these too</span><input type="checkbox" role="switch" id="more-years"></label>
   </div>
   <p id="note" role="status"></p>
