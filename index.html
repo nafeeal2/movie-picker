@@ -45,6 +45,21 @@ select {
   flex: 1; min-width: 0; min-height: 48px; padding: 0 10px; font: inherit; color: var(--text);
   background: var(--panel); border: 2px solid var(--line); border-radius: 12px;
 }
+.switch { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; line-height: 1.25; }
+.switch > span { flex: 1; }
+.switch small { display: block; color: var(--soft); font-size: .8125rem; }
+.switch input {
+  appearance: none; -webkit-appearance: none; position: relative; width: 52px; height: 30px; margin: 0; flex: none;
+  background: var(--panel); border: 2px solid var(--line); border-radius: 15px; cursor: pointer;
+}
+.switch input::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--soft); transition: transform .15s;
+}
+.switch input:checked { background: var(--accent); border-color: var(--accent); }
+.switch input:checked::after { background: var(--on-accent); transform: translateX(22px); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .switch input::after { transition: none; } }
 #note { margin: 0; color: var(--soft); font-size: .9375rem; min-height: 1.4em; }
 #note.warn { color: var(--accent); font-weight: 600; }
 .bar {
@@ -80,17 +95,41 @@ button:disabled { opacity: .45; cursor: default; }
       <label>to <select id="to"></select></label>
     </div>
   </fieldset>
+  <fieldset>
+    <legend><label for="words">Words in the title</label></legend>
+    <div class="years">
+      <select id="words">
+        <option value="0">Any number</option>
+        <option value="1">1 word</option>
+        <option value="2">2 words</option>
+        <option value="3">3 words</option>
+        <option value="4">4 words</option>
+        <option value="5">5 words</option>
+        <option value="6">6 or more words</option>
+      </select>
+    </div>
+  </fieldset>
+  <div>
+    <label class="switch"><span>Lesser-known titles<small>Tougher to guess</small></span><input type="checkbox" role="switch" id="more"></label>
+    <label class="switch" id="more-years-row" hidden><span>Use the year range for these too</span><input type="checkbox" role="switch" id="more-years"></label>
+  </div>
   <p id="note" role="status"></p>
   <div class="bar"><button id="go" type="button">Pick 3</button></div>
 </main>
-<!-- TITLES = { category: [[title, year], ...] }, made by tools/build_list.py -->
+<!-- TITLES = { category: [[title, year], ...] }, made by tools/build_list.py.
+     titles-more.js holds MORE_TITLES in the same shape and loads only when its switch is on. -->
 <script src="titles.js"></script>
 <script>
 const NAMES = { en: "English movie", hi: "Hindi movie", bn: "Bangla movie", tv: "English TV series" };
 const COUNT = 3, STORE = "movie-picker";
 const $ = id => document.getElementById(id);
 const boxes = [...document.querySelectorAll(".cats input")];
-const all = Object.entries(TITLES).flatMap(([cat, list]) => list.map(([title, year]) => ({ cat, title, year })));
+// Symbols on their own, such as "&" or "–", don't count; "Spider-Man" is one word. 6 means 6 or more.
+const countWords = title => Math.min(6, title.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length);
+const unpack = (titles, tough) => Object.entries(titles).flatMap(([cat, list]) =>
+  list.map(([title, year]) => ({ cat, title, year, tough, words: countWords(title) })));
+const all = unpack(TITLES, false);
+let tough = null;   // the lesser-known titles, once loaded
 const years = all.map(t => t.year), first = 2000, last = Math.max(...years);
 const key = t => `${t.cat}|${t.title}|${t.year}`;
 // Already picked, kept between visits, so titles don't repeat until the choices run out.
@@ -107,11 +146,16 @@ $("from").value = inRange(saved.from) ? saved.from : first;
 $("to").value = inRange(saved.to) ? saved.to : last;   // saved only when it isn't the latest year
 const ticked = Array.isArray(saved.cats) ? saved.cats.filter(c => NAMES[c]) : [];
 boxes.forEach(b => b.checked = ticked.length ? ticked.includes(b.value) : true);
+$("words").value = [1, 2, 3, 4, 5, 6].includes(saved.words) ? saved.words : 0;
+$("more").checked = saved.more === true;
+$("more-years").checked = saved.moreYears !== false;
 
 function pool() {
   const cats = boxes.filter(b => b.checked).map(b => b.value);
   const from = +$("from").value, to = +$("to").value;
-  return all.filter(t => cats.includes(t.cat) && t.year >= from && t.year <= to);
+  const list = $("more").checked && tough ? all.concat(tough) : all;
+  const anyYear = !$("more-years").checked, words = +$("words").value;
+  return list.filter(t => cats.includes(t.cat) && (!words || t.words === words) && ((t.tough && anyYear) || (t.year >= from && t.year <= to)));
 }
 
 function shuffle(list) {
@@ -151,15 +195,38 @@ function pick() {
   }));
 }
 
+function loadTough() {
+  return new Promise((done, fail) => {
+    if (tough) return done();
+    const s = document.createElement("script");
+    s.src = "titles-more.js";
+    s.onload = () => { tough ||= unpack(MORE_TITLES, true); done(); };
+    s.onerror = () => { s.remove(); fail(); };
+    document.head.append(s);
+  });
+}
+
+async function switchTough() {
+  let warning = "";
+  if ($("more").checked && !tough) {
+    $("note").textContent = "Loading lesser-known titles…";
+    try { await loadTough(); }
+    catch { $("more").checked = false; warning = "Couldn't load the lesser-known titles. Check your connection and try again."; }
+  }
+  refresh(warning);
+}
+
 function refresh(warning) {
+  $("more-years-row").hidden = !$("more").checked;
   const n = pool().length;
-  $("note").textContent = warning || (n ? `${n.toLocaleString("en")} titles to pick from` : "Nothing in these years. Widen the range.");
+  $("note").textContent = warning || (n ? `${n.toLocaleString("en")} titles to pick from` : "No titles match. Try more years, categories or word counts.");
   $("note").classList.toggle("warn", !!warning || !n);
   $("go").disabled = !n;
   const to = +$("to").value;
   try {
     localStorage.setItem(STORE, JSON.stringify({
-      cats: boxes.filter(b => b.checked).map(b => b.value), from: +$("from").value, to: to === last ? null : to
+      cats: boxes.filter(b => b.checked).map(b => b.value), from: +$("from").value, to: to === last ? null : to,
+      words: +$("words").value, more: $("more").checked, moreYears: $("more-years").checked
     }));
   } catch {}
 }
@@ -171,10 +238,12 @@ boxes.forEach(b => b.addEventListener("change", () => {
 }));
 $("from").addEventListener("change", () => { if (+$("from").value > +$("to").value) $("to").value = $("from").value; refresh(); });
 $("to").addEventListener("change", () => { if (+$("to").value < +$("from").value) $("from").value = $("to").value; refresh(); });
-$("go").addEventListener("click", pick);
+$("words").addEventListener("change", () => refresh());
+$("more").addEventListener("change", switchTough);
+$("more-years").addEventListener("change", () => refresh());
+$("go").addEventListener("click", () => { pick(); window.scrollTo(0, 0); });
 
-refresh();
-if (pool().length) pick();
+switchTough().then(() => { if (pool().length) pick(); });
 </script>
 </body>
 </html>

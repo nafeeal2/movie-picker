@@ -6,6 +6,8 @@ Open it: https://nafeeal2.github.io/movie-picker/
 
 - Choose from Hollywood, Bollywood and Bangla movies and English TV series
 - Limit the years, from 2000 onwards
+- Choose how many words the title has
+- Switch on lesser-known titles for a tougher game, with or without the year range
 - Titles don't repeat until you have nearly run out
 
 ## Updating the title list
