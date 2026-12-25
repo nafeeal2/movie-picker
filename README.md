@@ -1,4 +1,4 @@
-# Movie Picker
+# San Diego Pictionary Battle
 
 Picks three random titles to draw, act out or watch. Made for phones.
 

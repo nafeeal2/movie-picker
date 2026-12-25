@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Movie Picker</title>
-<meta name="description" content="Pick three random movies or series to draw, act out or watch.">
+<title>San Diego Pictionary Battle</title>
+<meta name="description" content="Pick three random movies or series for your next Pictionary round.">
 <meta name="theme-color" content="#1d2b53">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&amp;text=SanDiegoPictionaryBattle&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&amp;text=GetStarted%20&amp;display=swap">
 <style>
 :root {
   --bg: #1d2b53; --panel: #283a6b; --line: #4a5f99; --text: #fff; --soft: #c3cdea;
@@ -76,11 +79,63 @@ button {
 button:active { transform: translateY(1px); }
 button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* Welcome poster */
+#welcome {--paper:#fbe7bf;--ink:#2a1433;--red:#c92f2a;--orange:#f0812f;--gold:#f9bd3c;--teal:#14766f;position:relative;height:100vh;height:100dvh;min-height:540px;max-width:480px;margin:auto;background:var(--paper);
+ padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:hidden}
+#welcome .art {flex:1;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--red)}
+#welcome .sky {position:relative;flex:0 0 23%;background:var(--orange)}
+#welcome .sky svg {position:absolute;inset:0;width:100%;height:100%}
+#welcome .city, #welcome .title {font-weight:400;font-family:Shrikhand,"Cooper Black",Georgia,serif}
+#welcome .city {position:absolute;left:0;right:0;top:7%;text-align:center;font-size:min(14.5vw,68px,8.6vh);line-height:1;color:var(--paper);
+ text-shadow:0 2px 0 var(--ink),2px 3px 0 var(--ink),3px 4px 0 var(--ink)}
+#welcome .cast {flex:1;min-height:0;border-top:5px solid var(--paper)}
+#welcome .p {position:relative;overflow:hidden;background:var(--c)}
+#welcome .p::before {content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg at 50% 58%,var(--d) 0 7.5deg,transparent 0 15deg)}
+#welcome .p::after {content:"";position:absolute;inset:0;background:radial-gradient(var(--ink) 22%,transparent 24%) 0 0/6px 6px;opacity:.16;
+ -webkit-mask:linear-gradient(transparent 35%,#000);mask:linear-gradient(transparent 35%,#000)}
+#welcome .cast img {position:absolute;bottom:0;left:0;width:100%;height:97%;object-fit:contain;object-position:50% 100%;z-index:1}
+#welcome .title {position:relative;z-index:3;margin-top:-8.5%;padding:2.2% 0 3%;text-align:center;color:var(--gold);background:var(--red);
+ clip-path:polygon(0 13%,100% 0,100% 100%,0 100%)}
+#welcome .title span {display:block;transform:rotate(-3deg);line-height:.92;text-shadow:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink),4px 4px 0 var(--ink),5px 5px 0 var(--ink)}
+#welcome .t1 {font-size:min(15.2vw,72px,9.4vh);padding-top:.16em}
+#welcome .t2 {font-size:min(19vw,90px,11.6vh);color:var(--paper)}
+#welcome .pencil {display:block;width:78%;margin:1.5% auto 0;transform:rotate(-3deg)}
+#welcome button {min-height:0;flex:none;margin-top:10px;height:54px;border:0;border-radius:4px;background:var(--teal);color:var(--paper);
+ font:600 1.35rem Oswald,"Arial Narrow",sans-serif;box-shadow:inset 0 0 0 3px var(--teal),inset 0 0 0 5px var(--paper);cursor:pointer}
+#welcome button:focus-visible {outline:3px solid var(--ink);outline-offset:2px}
+#welcome .grain {position:absolute;inset:0;pointer-events:none;z-index:5;opacity:.34;mix-blend-mode:multiply;width:100%;height:100%}
 </style>
 </head>
 <body>
-<main>
-  <h1>Movie Picker</h1>
+<section id="welcome">
+ <h1 class="sr">San Diego Pictionary Battle</h1>
+ <div class="art">
+  <div class="sky">
+   <svg viewBox="0 0 370 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#c92f2a"/><stop offset=".55" stop-color="#f0812f"/><stop offset="1" stop-color="#f9bd3c"/></linearGradient>
+    <clipPath id="k"><path d="M0 0H370V84H0zM0 88H370V97H0zM0 102H370V109H0zM0 115H370V120H0z"/></clipPath></defs>
+    <path fill="url(#s)" d="M0-60H370V130H0z"/>
+    <circle cx="185" cy="92" r="58" fill="#fbe7bf" clip-path="url(#k)"/>
+    <path fill="#14766f" d="M0 122H370V170H0z"/>
+    <path stroke="#fbe7bf" stroke-width="2.5" stroke-linecap="round" d="M150 131h70M162 139h48M140 147h38M196 147h30M168 156h36"/>
+    <path fill="none" stroke="#2a1433" stroke-width="5" d="M-5 118C90 114 130 90 205 90S320 106 375 112"/>
+    <path stroke="#2a1433" stroke-width="4" d="M40 116v16M75 112v22M110 104v32M145 96v42M180 91v48M215 91v48M250 94v44M285 100v36M320 106v28"/>
+    <g fill="none" stroke="#2a1433" stroke-linecap="round"><path stroke-width="7" d="M24 172C30 130 26 96 36 62M344 172C338 134 346 108 338 78"/>
+    <path stroke-width="6" d="M36 62C22 48 8 52-2 66M36 62C24 40 12 36 0 40M36 62C38 42 50 34 62 38M36 62C52 50 66 56 72 70M36 62C46 62 54 72 54 84M36 62C26 64 18 74 18 86M338 78C324 66 312 70 304 82M338 78C328 58 316 54 306 58M338 78C340 58 352 52 364 54M338 78C352 68 366 74 372 86M338 78C348 80 354 88 354 98M338 78C328 80 322 88 322 98"/></g>
+   </svg>
+   <div class="city" aria-hidden="true">San Diego</div>
+  </div>
+  <div class="cast p" style="--c:#f9bd3c;--d:#f4a52a"><img src="poster.webp" alt="The five players, drawn like a movie poster cast"></div>
+  <div class="title" aria-hidden="true"><span class="t1">Pictionary</span><span class="t2">Battle</span>
+   <svg class="pencil" viewBox="0 0 300 22" aria-hidden="true"><path d="M4 13C40 5 60 19 96 11" fill="none" stroke="#fbe7bf" stroke-width="3" stroke-linecap="round"/><path fill="#fbe7bf" d="M98 11 122 3V19z"/><path fill="#2a1433" d="M98 11l8-2.7v5.4z"/><path fill="#f9bd3c" d="M122 3H272V19H122z"/><path fill="#f0812f" d="M122 13.500H272V19H122z"/><path fill="#fbe7bf" d="M272 3h9V19h-9z"/><path fill="#14766f" d="M281 3h10q5 0 5 8t-5 8h-10z"/></svg>
+  </div>
+ </div>
+ <button type="button" id="start">Get Started</button>
+ <svg class="grain" aria-hidden="true"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .2  0 0 0 0 .15  0 0 0 1.6 -.75"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+</section>
+<main id="picker" hidden>
+  <h1>San Diego Pictionary Battle</h1>
   <ul id="picks" aria-live="polite"></ul>
   <fieldset>
     <legend class="sr">Pick from</legend>
@@ -236,6 +291,16 @@ $("to").addEventListener("change", () => { if (+$("to").value < +$("from").value
 $("words").addEventListener("change", () => refresh());
 $("more").addEventListener("change", switchTough);
 $("more-years").addEventListener("change", () => refresh());
+// The poster shows first; #play is the picker, so the phone's Back button returns to the poster.
+function showScreen() {
+  const playing = location.hash === "#play";
+  $("welcome").hidden = playing;
+  $("picker").hidden = !playing;
+  window.scrollTo(0, 0);
+}
+$("start").addEventListener("click", () => { location.hash = "play"; });
+window.addEventListener("hashchange", showScreen);
+showScreen();
 $("go").addEventListener("click", () => { pick(); window.scrollTo(0, 0); });
 
 switchTough().then(() => { if (pool().length) pick(); });

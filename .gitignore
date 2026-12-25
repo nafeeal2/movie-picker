@@ -1,3 +1,6 @@
 .claude/
 work/
 __pycache__/
+# Original photos and poster drafts stay on this computer
+images/
+poster-preview/
